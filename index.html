@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaperVault — Local Document Conversion + OCR</title>
+  <meta name="description" content="Convert and OCR documents entirely on your device. No upload, no account, no watermark. Free unlimited basic tier." />
+  <meta name="theme-color" content="#1e2a44" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🗄</span>
+      <span class="brand-name">PaperVault</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-pro" class="btn-ghost" type="button">Pro · $9</button>
+      <button id="btn-feedback" class="btn-ghost" type="button">Feedback</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="drop-zone" class="dropzone" aria-label="File drop zone">
+      <div class="drop-inner">
+        <p class="drop-title">Drop a document or image here</p>
+        <p class="drop-sub">PDF · PNG · JPG · WebP · DOCX · MD — stays on this device, 0 bytes uploaded</p>
+        <label class="btn-primary">
+          Choose file…
+          <input id="file-input" type="file" multiple hidden
+                 accept="application/pdf,image/png,image/jpeg,image/webp,.docx,.md" />
+        </label>
+        <p class="zero-badge">🔒 0 bytes uploaded · 100% local</p>
+      </div>
+    </section>
+
+    <section id="modes" class="mode-grid" hidden aria-label="Conversion modes">
+      <p class="mode-caption">Mode <span id="mode-caption-idx">1</span> of <span id="mode-caption-count">4</span> · <span id="mode-file-name">—</span></p>
+
+      <article class="mode-card" data-mode="imageToPdf">
+        <h2>Image → PDF</h2>
+        <p>Combine one or more images into a single PDF. 200 / 300 DPI option.</p>
+        <label class="opt"><input type="checkbox" id="ipt-dpi300" /> High-res (300 DPI)</label>
+        <button class="btn-run" data-run="imageToPdf">Build PDF</button>
+        <output class="result" data-result="imageToPdf"></output>
+      </article>
+
+      <article class="mode-card" data-mode="pdfToImages">
+        <h2>PDF → Images</h2>
+        <p>Rasterize each page to PNG (2× scale) for viewing or reuse.</p>
+        <button class="btn-run" data-run="pdfToImages">Extract images</button>
+        <output class="result" data-result="pdfToImages"></output>
+      </article>
+
+      <article class="mode-card" data-mode="searchablePdf">
+        <h2>Searchable PDF</h2>
+        <p>Add an invisible, searchable text layer to a scanned PDF.</p>
+        <label class="opt">Language
+          <select id="sp-lang">
+            <option value="eng">English</option>
+            <option value="chi_sim">Chinese (Simplified)</option>
+          </select>
+        </label>
+        <button class="btn-run" data-run="searchablePdf">Make searchable</button>
+        <output class="result" data-result="searchablePdf"></output>
+      </article>
+
+      <article class="mode-card pro" data-mode="batch">
+        <h2>Batch convert <span class="pro-tag">Pro</span></h2>
+        <p>Queue many files and process them in order. <span class="pro-note">Pro feature</span></p>
+        <button class="btn-run" data-run="batch">Run batch</button>
+        <output class="result" data-result="batch"></output>
+      </article>
+
+      <article class="mode-card" data-mode="ocrText">
+        <h2>Image → Text</h2>
+        <p>Extract text from an image (local Tesseract OCR, zero upload).</p>
+        <label class="opt">Language
+          <select id="ocr-lang">
+            <option value="eng">English</option>
+            <option value="chi_sim">Chinese (Simplified)</option>
+          </select>
+        </label>
+        <button class="btn-run" data-run="ocrText">Extract text</button>
+        <output class="result" data-result="ocrText"></output>
+      </article>
+
+      <div class="mode-nav">
+        <button id="mode-prev" class="btn-ghost" type="button">← Previous</button>
+        <button id="mode-next" class="btn-ghost" type="button">Next →</button>
+        <button id="mode-all" class="btn-ghost" type="button">Show all</button>
+      </div>
+    </section>
+
+    <section id="progress" class="progress" hidden>
+      <div class="bar"><div id="progress-fill"></div></div>
+      <p id="progress-label">Working…</p>
+      <button id="progress-cancel" class="btn-ghost" type="button">Cancel</button>
+    </section>
+  </main>
+
+  <dialog id="pro-dialog">
+    <h2>Unlock PaperVault Pro</h2>
+    <p>One-time $9: batch processing, advanced OCR (100+ languages, handwriting), full format set. No subscription.</p>
+    <p class="pro-ai-note">[Phase 2 – Upcoming] AI enhancement via your own OpenAI / Claude / Gemini key.</p>
+    <label for="license-key">License key</label>
+    <input id="license-key" type="text" placeholder="pv-…" autocomplete="off" />
+    <div class="dlg-actions">
+      <button id="pro-buy" class="btn-primary" type="button">Buy Pro · $9</button>
+      <button id="pro-activate" class="btn-ghost" type="button">Activate</button>
+      <button id="pro-close" class="btn-ghost" type="button">Close</button>
+    </div>
+    <p id="pro-status" class="pro-status" role="status"></p>
+  </dialog>
+
+  <footer class="foot">
+    <span>PaperVault · local document conversion + OCR · MIT/Apache-2.0 engine</span>
+    <a id="fb-link" href="https://github.com/lm203688/papervault-lx/issues">Feedback</a>
+    <a href="privacy.html">Privacy</a>
+  </footer>
+
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
